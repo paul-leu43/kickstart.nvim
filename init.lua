@@ -240,6 +240,17 @@ do
   -- vim.keymap.set("n", "<C-S-j>", "<C-w>J", { desc = "Move window to the lower" })
   -- vim.keymap.set("n", "<C-S-k>", "<C-w>K", { desc = "Move window to the upper" })
 
+  -- Add custom Lua keymap <space>p for running Fedora xdg-open command
+vim.keymap.set('n', '<leader>p', function()
+    local file = vim.fn.expand('%:p')
+    if file ~= '' then
+      vim.system({ 'xdg-open', file }, { detach = true }, function() end)
+      vim.notify('Opened file in default browser')
+    else
+      vim.notify('No active file to preview', vim.log.levels.WARN)
+    end
+  end, { desc = 'Native [p]review file in default browser' })
+
   -- [[ Basic Autocommands ]]
   --  See `:help lua-guide-autocommands`
 
@@ -490,6 +501,10 @@ do
   --  Check out: https://github.com/nvim-mini/mini.nvim
 end
 
+-- Auto-close and auto-rename HTML/JSX tags
+  vim.pack.add { gh 'windwp/nvim-ts-autotag' }
+  require('nvim-ts-autotag').setup {}
+
 -- ============================================================
 -- SECTION 5: SEARCH & NAVIGATION
 -- Telescope setup, keymaps, LSP picker mappings
@@ -733,6 +748,11 @@ do
   --  See `:help lsp-config` for information about keys and how to configure
   ---@type table<string, vim.lsp.Config>
   local servers = {
+    html = {},
+    cssls ={},
+    ts_ls = {},
+    emmet_language_server = {},
+    stylua = {},
     -- clangd = {},
     -- gopls = {},
     -- pyright = {},
@@ -804,6 +824,7 @@ do
   local ensure_installed = vim.tbl_keys(servers or {})
   vim.list_extend(ensure_installed, {
     -- You can add other tools here that you want Mason to install
+    'prettier'
   })
 
   require('mason-tool-installer').setup { ensure_installed = ensure_installed }
@@ -825,21 +846,25 @@ do
     notify_on_error = false,
     format_on_save = function(bufnr)
       -- You can specify filetypes to autoformat on save here:
-      local enabled_filetypes = {
+      -- local enabled_filetypes = {
         -- lua = true,
         -- python = true,
-      }
-      if enabled_filetypes[vim.bo[bufnr].filetype] then
-        return { timeout_ms = 500 }
-      else
-        return nil
-      end
+      -- }
+      -- if enabled_filetypes[vim.bo[bufnr].filetype] then
+      --return { timeout_ms = 500 }
+      -- else
+        return nil -- Keep manual formatting via <leader>f
+      -- end
     end,
     default_format_opts = {
       lsp_format = 'fallback', -- Use external formatters if configured below, otherwise use LSP formatting. Set to `false` to disable LSP formatting entirely.
     },
     -- You can also specify external formatters in here.
     formatters_by_ft = {
+      lua = {'stylua'},
+      html = {'prettier'},
+      css = {'prettier'},
+      javascript = {'prettier'},
       -- rust = { 'rustfmt' },
       -- Conform can also run multiple formatters sequentially
       -- python = { "isort", "black" },
@@ -948,7 +973,7 @@ do
   vim.pack.add { { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' } }
 
   -- Ensure basic parsers are installed
-  local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
+  local parsers = { 'bash', 'c', 'diff', 'html', 'css', 'javascript', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
   require('nvim-treesitter').install(parsers)
 
   ---@param buf integer
