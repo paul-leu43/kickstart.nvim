@@ -505,6 +505,9 @@ end
   vim.pack.add { gh 'windwp/nvim-ts-autotag' }
   require('nvim-ts-autotag').setup {}
 
+-- Add auto-pairs for brackets, quotes, etc.
+  require('mini.pairs').setup()
+
 -- ============================================================
 -- SECTION 5: SEARCH & NAVIGATION
 -- Telescope setup, keymaps, LSP picker mappings
@@ -751,8 +754,9 @@ do
     html = {},
     cssls ={},
     ts_ls = {},
-    emmet_language_server = {},
-    stylua = {},
+    emmet_language_server = {
+    filetypes = {'css', 'scss', 'sass', 'less', 'html', 'javascriptreact', 'typescriptreact'},
+  },
     -- clangd = {},
     -- gopls = {},
     -- pyright = {},
@@ -763,7 +767,7 @@ do
     --
     -- But for many setups, the LSP (`rust_analyzer`) will work just fine
     -- rust_analyzer = {},
-
+  
     stylua = {}, -- Used to format Lua code
 
     -- Special Lua Config, as recommended by neovim help docs
