@@ -241,11 +241,11 @@ do
   -- vim.keymap.set("n", "<C-S-k>", "<C-w>K", { desc = "Move window to the upper" })
 
   -- Add custom Lua keymap <space>p for running Fedora xdg-open command
-vim.keymap.set('n', '<leader>p', function()
-    local file = vim.fn.expand('%:p')
+  vim.keymap.set('n', '<leader>p', function()
+    local file = vim.fn.expand '%:p'
     if file ~= '' then
       vim.system({ 'xdg-open', file }, { detach = true }, function() end)
-      vim.notify('Opened file in default browser')
+      vim.notify 'Opened file in default browser'
     else
       vim.notify('No active file to preview', vim.log.levels.WARN)
     end
@@ -482,7 +482,9 @@ do
   -- - saiw) - [S]urround [A]dd [I]nner [W]ord [)]Paren
   -- - sd'   - [S]urround [D]elete [']quotes
   -- - sr)'  - [S]urround [R]eplace [)] [']
-  require('mini.surround').setup()
+  require('mini.surround').setup {
+    n_lines = 500,
+  }
 
   -- Simple and easy statusline.
   --  You could remove this setup call if you don't like it,
@@ -502,11 +504,11 @@ do
 end
 
 -- Auto-close and auto-rename HTML/JSX tags
-  vim.pack.add { gh 'windwp/nvim-ts-autotag' }
-  require('nvim-ts-autotag').setup {}
+vim.pack.add { gh 'windwp/nvim-ts-autotag' }
+require('nvim-ts-autotag').setup {}
 
 -- Add auto-pairs for brackets, quotes, etc.
-  require('mini.pairs').setup()
+require('mini.pairs').setup()
 
 -- ============================================================
 -- SECTION 5: SEARCH & NAVIGATION
@@ -752,11 +754,11 @@ do
   ---@type table<string, vim.lsp.Config>
   local servers = {
     html = {},
-    cssls ={},
+    cssls = {},
     ts_ls = {},
     emmet_language_server = {
-    filetypes = {'css', 'scss', 'sass', 'less', 'html', 'javascriptreact', 'typescriptreact'},
-  },
+      filetypes = { 'css', 'scss', 'sass', 'less', 'html', 'javascriptreact', 'typescriptreact' },
+    },
     -- clangd = {},
     -- gopls = {},
     -- pyright = {},
@@ -767,7 +769,7 @@ do
     --
     -- But for many setups, the LSP (`rust_analyzer`) will work just fine
     -- rust_analyzer = {},
-  
+
     stylua = {}, -- Used to format Lua code
 
     -- Special Lua Config, as recommended by neovim help docs
@@ -828,7 +830,7 @@ do
   local ensure_installed = vim.tbl_keys(servers or {})
   vim.list_extend(ensure_installed, {
     -- You can add other tools here that you want Mason to install
-    'prettier'
+    'prettier',
   })
 
   require('mason-tool-installer').setup { ensure_installed = ensure_installed }
@@ -851,13 +853,13 @@ do
     format_on_save = function(bufnr)
       -- You can specify filetypes to autoformat on save here:
       -- local enabled_filetypes = {
-        -- lua = true,
-        -- python = true,
+      -- lua = true,
+      -- python = true,
       -- }
       -- if enabled_filetypes[vim.bo[bufnr].filetype] then
       --return { timeout_ms = 500 }
       -- else
-        return nil -- Keep manual formatting via <leader>f
+      return nil -- Keep manual formatting via <leader>f
       -- end
     end,
     default_format_opts = {
@@ -865,10 +867,10 @@ do
     },
     -- You can also specify external formatters in here.
     formatters_by_ft = {
-      lua = {'stylua'},
-      html = {'prettier'},
-      css = {'prettier'},
-      javascript = {'prettier'},
+      lua = { 'stylua' },
+      html = { 'prettier' },
+      css = { 'prettier' },
+      javascript = { 'prettier' },
       -- rust = { 'rustfmt' },
       -- Conform can also run multiple formatters sequentially
       -- python = { "isort", "black" },
